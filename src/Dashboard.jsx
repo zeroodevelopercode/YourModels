@@ -57,8 +57,8 @@ export default function Dashboard() {
     <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
       {active==='code'&&messages.length>0&&<div className="prompt-history">{messages.map((m,i)=><p key={i}>{m}</p>)}</div>}
     </section>
-    <form className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
-      <input aria-label="Prompt" placeholder="Ask anything..." value={prompt} onChange={e=>setPrompt(e.target.value)}/>
+    <form autoComplete="off" className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
+      <input type="text" name="chat-prompt" autoComplete="off" autoCapitalize="sentences" spellCheck={true} aria-label="Prompt" placeholder="Ask anything..." value={prompt} onChange={e=>setPrompt(e.target.value)}/>
       <button type="submit" aria-label="Send prompt" disabled={!prompt.trim()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
     </form>
     <nav ref={nav} aria-label="Dashboard navigation" className={'dock '+(expanded?'dock-expanded':'dock-collapsed')+' '+(active==='code'?'dock-header':'dock-bottom')} style={position?{left:position.x,top:position.y,bottom:'auto',transform:'translate(-50%,-50%)'}:undefined}>
