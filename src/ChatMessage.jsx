@@ -1,12 +1,25 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import {CodeSheet} from './CodeSheet.jsx';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-export default function ChatMessage({message}) {
+export default function ChatMessage({message,onHTML}) {
+  const [open,setOpen]=useState(null), [edits,setEdits]=useState({});
+  let count=0;
+  const components={
+    a:({children,href})=><a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
+    pre:({children})=>{
+      const child=React.Children.toArray(children)[0];
+      const raw=String(child?.props?.children??'').replace(/\\n$/,'');
+      const lang=(child?.props?.className||'').replace('language-','')||'code';
+      const index=count++;
+      const value=edits[index]??raw;
+      return <button className="ym-code-card" onClick={()=>setOpen({index,value,lang})}><span>〈/〉</span><span><strong>{lang.toUpperCase()}</strong><small>Open code</small></span><span>↗</span></button>;
+    }
+  };
   return <article className={'chat-message message-'+message.role}>
-    {message.role==='assistant' ? <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
-      a: ({children,href})=><a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
-    }}>{message.content}</ReactMarkdown> : <div className="chat-user-text">{message.content}</div>}
+    {message.role==='assistant'?<ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{message.content}</ReactMarkdown>:<div className="chat-user-text">{message.content}</div>}
+    {open&&<CodeSheet code={edits[open.index]??open.value} onClose={()=>setOpen(null)} onChange={v=>{setEdits(old=>({...old,[open.index]:v}));if(/^(html|htm)$/i.test(open.lang))onHTML?.(v);}}/>}
   </article>;
 }
 
