@@ -20,11 +20,14 @@ export function extractHTML(text){
 }
 
 export default function Preview({html,onChange}){
-  const frame=useRef(null), initial=useRef(html), change=useRef(onChange), api=useRef(null);
+  const frame=useRef(null), initial=useRef(html), change=useRef(onChange), api=useRef(null), last=useRef(html);
   const [guides,setGuides]=useState(true),[menu,setMenu]=useState(false),[editor,setEditor]=useState(false),[color,setColor]=useState('#ffffff'),[picker,setPicker]=useState(false),[mode,setMode]=useState(false),[target,setTarget]=useState(null),[notice,setNotice]=useState(false);
   const modeRef=useRef(false), targetRef=useRef(null); const [revision,setRevision]=useState(0);
   function finishColor(ok){if(ok&&targetRef.current){targetRef.current.style.backgroundColor=color;api.current?.save();}setTarget(null);targetRef.current=null;setMode(false);modeRef.current=false;}
   useEffect(()=>{change.current=onChange;},[onChange]);
+  useEffect(()=>{
+    if(html!==last.current){last.current=html;initial.current=html;setRevision(v=>v+1);}
+  },[html]);
   useEffect(()=>{api.current?.toggle(guides);},[guides]);
   useEffect(()=>()=>api.current?.dispose(),[]);
   function setup(){
@@ -117,7 +120,7 @@ export default function Preview({html,onChange}){
       clone.querySelectorAll('[data-ym-overlay]').forEach(n=>n.remove());
       clone.querySelectorAll('[data-ym-guide],[data-ym-selected]').forEach(n=>{n.removeAttribute('data-ym-guide');n.removeAttribute('data-ym-selected');});
       clone.querySelectorAll('style').forEach(n=>{if(n.textContent===style.textContent)n.remove();});
-      change.current('<!doctype html>\\n'+clone.outerHTML);
+      const next='<!doctype html>\\n'+clone.outerHTML;last.current=next;change.current(next);
     }
     doc.addEventListener('pointerdown',startMove,true);
     doc.addEventListener('click',choose,true);
