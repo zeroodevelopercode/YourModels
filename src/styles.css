@@ -1,11 +1,17 @@
-:root {
-  font-family: system-ui, sans-serif;
-  color: #e5e7eb;
-  background: #101113;
-  color-scheme: dark;
-}
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+:root { font-family: 'Manrope', system-ui, sans-serif; color: #e5e5e7; background: #111113; font-synthesis: none; -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
-body { margin: 0; }
-.app { min-height: 100vh; display: grid; align-content: center; justify-items: center; }
-h1, p { margin: 0; }
-p { color: #9ca3af; }
+body { margin: 0; min-width: 280px; }
+.app { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #111113; padding: 24px; }
+.welcome { text-align: center; }
+h1 { margin: 0; font-size: clamp(3rem, 10vw, 7rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.065em; overflow: hidden; padding: .12em .04em .16em; }
+h1 span { display: inline-block; animation: reveal 950ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes reveal { from { transform: translateY(115%); clip-path: inset(0 0 100% 0); } to { transform: translateY(0); clip-path: inset(0); } }
+.auth-area { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.discord-button { border: 0; border-radius: 12px; background: #5865f2; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 15px 24px; min-height: 54px; font: 600 16px 'Manrope', system-ui, sans-serif; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; transition: background 150ms ease, transform 150ms ease; }
+.discord-button:hover { background: #4752c4; }
+.discord-button:active { transform: scale(.98); }
+.discord-button:focus-visible { outline: 2px solid #e5e5e7; outline-offset: 4px; }
+.discord-button:disabled { opacity: .7; cursor: wait; }
+.error { margin: 0; color: #f4a8a8; text-align: center; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { h1 span { animation: none; } .discord-button { transition: none; } }
