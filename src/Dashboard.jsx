@@ -17,7 +17,42 @@ export default function Dashboard() {
   const [sending,setSending]=useState(false);
   const [error,setError]=useState('');
   const [modelIndex,setModelIndex]=useState(0);
+  const [storageKey,setStorageKey]=useState(null);
+  const history=useRef(null), stick=useRef(true);
   const sendingRef=useRef(false);
+  useEffect(()=>{
+    let live=true;
+    supabase.auth.getSession().then(({data})=>{
+      if(!live || !data.session)return;
+      const key='yourmodels-chat:'+data.session.user.id;
+      try {
+        const saved=JSON.parse(localStorage.getItem(key)||'{}');
+        if(Array.isArray(saved.messages))setMessages(saved.messages.filter(m=>m && ['user','assistant'].includes(m.role) && typeof m.content==='string'));
+        if(Number.isInteger(saved.modelIndex))setModelIndex(saved.modelIndex);
+      } catch {}
+      setStorageKey(key);
+    });
+    return ()=>{live=false;};
+  },[]);
+  useEffect(()=>{
+    if(!storageKey)return;
+    try {localStorage.setItem(storageKey,JSON.stringify({messages,modelIndex}));} catch {}
+  },[storageKey,messages,modelIndex]);
+  useEffect(()=>{
+    const el=history.current;
+    if(el && stick.current)el.scrollTo({top:el.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  },[messages,sending,active]);
+  useEffect(()=>{
+    const vv=window.visualViewport;
+    if(!vv)return;
+    const update=()=>{
+      const inset=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      document.documentElement.style.setProperty('--keyboard-inset',inset+'px');
+      if(stick.current && history.current)history.current.scrollTop=history.current.scrollHeight;
+    };
+    vv.addEventListener('resize',update);vv.addEventListener('scroll',update);update();
+    return ()=>{vv.removeEventListener('resize',update);vv.removeEventListener('scroll',update);document.documentElement.style.removeProperty('--keyboard-inset');};
+  },[]);
   const nav=useRef(null), gesture=useRef(null), frame=useRef(null), pos=useRef(null), busy=useRef(false);
   useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
   const home=section=>({x:window.innerWidth/2,y:section==='code'?Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)+28:window.innerHeight-Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)-28});
@@ -60,7 +95,7 @@ export default function Dashboard() {
   function up(e){const g=gesture.current;if(!g)return;gesture.current=null;if(!g.moved&&e.type!=='pointercancel')openDock();}
   async function send(e){
     e.preventDefault();const v=prompt.trim();if(!v||sendingRef.current)return;
-    sendingRef.current=true;setSending(true);setError('');
+    stick.current=true;sendingRef.current=true;setSending(true);setError('');
     const next=[...messages,{role:'user',content:v}];setMessages(next);setPrompt('');
     try {
       const {data}=await supabase.auth.getSession();
@@ -74,7 +109,7 @@ export default function Dashboard() {
   }
   return <main className={'dashboard section-'+active}>
     <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
-      {active==='code'&&<div className="prompt-history" aria-live="polite">{messages.map((m,i)=><ChatMessage key={i} message={m}/>)}{sending&&<Thinking/>}{error&&<p role="alert">{error}</p>}</div>}
+      {active==='code'&&<div ref={history} className="prompt-history" aria-live="polite" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;}}>{messages.map((m,i)=><ChatMessage key={i} message={m}/>)}{sending&&<Thinking/>}{error&&<p role="alert">{error}</p>}</div>}
     </section>
     <form autoComplete="off" className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
       <input type="text" name="chat-prompt" autoComplete="off" autoCapitalize="sentences" spellCheck={true} aria-label="Prompt" placeholder="Ask anything..." value={prompt} onChange={e=>setPrompt(e.target.value)}/>
