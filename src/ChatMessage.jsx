@@ -14,7 +14,7 @@ export default function ChatMessage({message,onHTML}) {
       const lang=(child?.props?.className||'').replace('language-','')||'code';
       const index=count++;
       const value=edits[index]??raw;
-      return <button className="ym-code-card" onClick={()=>setOpen({index,value,lang})}><span className="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18z"/></svg></span><span className="file-info"><strong>{lang.toLowerCase()==="html"?"HTML preview":lang.toUpperCase()+" code"}</strong><small>Code · {lang.toUpperCase()}</small></span><span className="file-arrow">↗</span></button>;
+      return <button className="ym-code-card" onClick={()=>setOpen({index,value,lang})}><span className="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18z"/></svg></span><span className="file-info"><strong>{lang.toLowerCase()==="html"?"HTML preview":lang.toUpperCase()+" code"}</strong><small>Code · {lang.toUpperCase()}</small></span><span className="file-arrow" aria-hidden="true">↗</span></button>;
     }
   };
   return <article className={'chat-message message-'+message.role}>
