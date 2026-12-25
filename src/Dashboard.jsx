@@ -114,8 +114,9 @@ export default function Dashboard() {
   return <main className={'dashboard section-'+active}>
     <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
       <div className="preview-host" hidden={active!=='preview'}><Preview html={html} onChange={setHtml}/></div>
-      {active==='code'&&<div ref={history} className="prompt-history" aria-live="polite" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;}}>{messages.map((m,i)=><ChatMessage key={i} message={m} onHTML={setHtml}/>)}{sending&&<Thinking/>}{error&&<p role="alert">{error}</p>}</div>}
+      {active==='code'&&<div ref={history} className="prompt-history" aria-live="polite" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;}}>{messages.map((m,i)=><ChatMessage key={i} message={m} onHTML={setHtml}/>)}{sending&&<Thinking/>}</div>}
     </section>
+    {error&&<div className="ym-toast" role="alert" onClick={()=>setError("")}>{error}</div>}
     <form autoComplete="off" className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
       <input type="text" name="chat-prompt" autoComplete="off" autoCapitalize="sentences" spellCheck={true} aria-label="Prompt" placeholder="Ask anything..." value={prompt} onChange={e=>setPrompt(e.target.value)}/>
       <button type="submit" aria-label="Send prompt" disabled={!prompt.trim()||sending}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
