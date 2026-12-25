@@ -99,3 +99,14 @@
 @media(prefers-reduced-motion:reduce) {
   .chat-message,.chat-thinking { animation:none!important; }
 }
+
+/* No header bar: only the floating navigation bubble remains. */
+.dock.dock-collapsed {
+  background:transparent; border:0; box-shadow:none;
+  padding:0; overflow:visible;
+}
+.dock-collapsed .dock-more {
+  width:56px; height:56px; background:#252527;
+  border:1px solid #373739; box-shadow:0 6px 20px #0005;
+}
+.dock-collapsed .dock-section { pointer-events:none; }
