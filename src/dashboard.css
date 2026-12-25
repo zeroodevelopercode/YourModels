@@ -54,3 +54,27 @@
 .prompt-history { display:flex; flex-direction:column; gap:8px; }
 .prompt-history p { white-space:pre-wrap; overflow-wrap:anywhere; max-width:min(85%,720px); margin-top:0; margin-bottom:0; }
 .prompt-history .message-assistant { margin-left:0; background:transparent; }
+
+/* Chat only: user bubbles, unboxed assistant Markdown */
+.prompt-history { top:100px; bottom:100px; max-height:none; width:min(760px,calc(100% - 32px)); left:50%; right:auto; transform:translateX(-50%); gap:20px; padding:8px 4px 20px; box-sizing:border-box; }
+.chat-message { flex-shrink:0; color:#eee; line-height:1.55; overflow-wrap:anywhere; font-size:16px; }
+.chat-message.message-user { align-self:flex-end; background:#29292b; border-radius:22px; padding:12px 18px; max-width:85%; }
+.chat-user-text { white-space:pre-wrap; }
+.chat-message.message-assistant { align-self:stretch; padding:2px 4px; }
+.chat-message p { margin:0 0 .8em; }
+.chat-message p:last-child { margin-bottom:0; }
+.chat-message h1,.chat-message h2,.chat-message h3,.chat-message h4 { line-height:1.3; margin:1em 0 .45em; font-weight:650; }
+.chat-message h1 { font-size:1.55em; } .chat-message h2 { font-size:1.3em; } .chat-message h3 { font-size:1.15em; }
+.chat-message ul,.chat-message ol { padding-left:1.6em; margin:.5em 0 1em; }
+.chat-message li { margin:.25em 0; }
+.chat-message strong { font-weight:700; color:#fff; }
+.chat-message em { font-style:italic; }
+.chat-message a { color:#a9c9f5; text-decoration:underline; }
+.chat-message code { font-family:ui-monospace,monospace; font-size:.9em; background:#303033; border-radius:5px; padding:2px 5px; }
+.chat-message pre { background:#202023; border:1px solid #39393c; border-radius:12px; padding:14px; overflow:auto; }
+.chat-message pre code { background:none; padding:0; }
+.chat-message blockquote { border-left:3px solid #666; padding-left:14px; margin:12px 0; color:#c8c8cb; }
+.chat-message table { border-collapse:collapse; display:block; overflow:auto; }
+.chat-message th,.chat-message td { border:1px solid #444; padding:6px 10px; }
+.chat-thinking { display:flex; align-items:center; color:#aaa; gap:4px; font-size:14px; }
+.chat-thinking canvas { width:64px; height:64px; }
