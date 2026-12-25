@@ -50,3 +50,7 @@
 .dock-section { opacity:0; visibility:hidden; transform:scale(.65); transition:opacity .2s, transform .3s, visibility .2s; pointer-events:none; }
 .dock-expanded .dock-section { opacity:1; visibility:visible; transform:scale(1); pointer-events:auto; transition-delay:.1s; }
 @media(prefers-reduced-motion:reduce) { .dock,.dock-icon { transition:none!important; animation:none!important; } }
+
+.prompt-history { display:flex; flex-direction:column; gap:8px; }
+.prompt-history p { white-space:pre-wrap; overflow-wrap:anywhere; max-width:min(85%,720px); margin-top:0; margin-bottom:0; }
+.prompt-history .message-assistant { margin-left:0; background:transparent; }
