@@ -140,3 +140,31 @@
 .ym-tool-list{display:grid;gap:6px;background:#202022;border:1px solid #444;padding:8px;border-radius:16px}
 .ym-modal{align-items:center;z-index:110}.ym-modal section{background:#242426;color:white;padding:20px;border-radius:20px;min-width:230px;display:grid;gap:10px}
 .ym-color-hint{position:absolute;top:85px;left:50%;transform:translateX(-50%);z-index:20;background:#242426;color:white;padding:10px;border-radius:12px;display:flex;gap:8px;align-items:center}
+
+/* Chat workspace: compact, centered conversation and unified composer */
+.section-code { background:#171717; color:#ececec; }
+.section-code .prompt-history {
+  width:min(760px,100%); padding:16px 20px 24px;
+  gap:24px; top:0; bottom:calc(max(16px,env(safe-area-inset-bottom)) + 86px + var(--keyboard-inset,0px));
+  scrollbar-width:thin; scroll-padding-top:80px;
+}
+.section-code .chat-message {font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16px; line-height:1.6; color:#ececec;}
+.section-code .message-user {background:#303030; color:#f5f5f5; border-radius:22px; padding:10px 18px; max-width:85%; }
+.section-code .message-assistant {padding:0; min-width:0;}
+.section-code .message-assistant p {max-width:none; white-space:normal;}
+.section-code .prompt-bar {
+  width:min(720px,calc(100% - 24px)); height:64px; gap:6px; padding:6px 8px 6px 16px;
+  box-sizing:border-box; border:1px solid #444; border-radius:32px; background:#303030;
+  bottom:calc(max(16px,env(safe-area-inset-bottom)) + var(--keyboard-inset,0px));
+}
+.section-code .prompt-bar input {height:48px; border:0; background:transparent; border-radius:0; padding:0 4px; color:#fff; font-size:16px;}
+.section-code .prompt-bar input::placeholder {color:#aaa;}
+.section-code .prompt-bar button {flex:0 0 40px; width:40px; height:40px; border:0; background:#fff; color:#171717;}
+.section-code .prompt-bar button:disabled {background:#555; color:#aaa; opacity:1;}
+.section-code .prompt-bar button svg {width:20px;height:20px;}
+.section-code .dock-collapsed .dock-more {background:#303030; border-color:#444; box-shadow:0 2px 8px #0003;}
+.section-code .dock-header {top:max(12px,env(safe-area-inset-top));}
+.ym-tools .guide-toggle,.ym-tool-list button {width:46px;height:46px;box-sizing:border-box;display:grid;place-items:center;padding:12px;color:#eee;background:#252527;border:1px solid #444;border-radius:50%;cursor:pointer;}
+.ym-tools .guide-toggle svg,.ym-tool-list button svg {width:20px;height:20px;fill:currentColor;}
+.ym-tool-list {padding:0;border:0;background:transparent;gap:8px;}
+@media(max-width:600px){.section-code .prompt-history{padding-inline:16px;gap:20px}.section-code .message-user{max-width:88%}}
