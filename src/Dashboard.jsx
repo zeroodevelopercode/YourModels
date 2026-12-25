@@ -107,14 +107,14 @@ export default function Dashboard() {
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'AI tidak tersedia.');
       setMessages([...next,{role:'assistant',content:result.answer}]);setModelIndex(result.index);
-      const generated=extractHTML(result.answer);if(generated){setHtml(generated);setExpanded(false);setPosition(null);setActive('preview');}
+      const generated=extractHTML(result.answer);if(generated){setHtml(generated);}
     } catch(err){setError(err.message||'Koneksi gagal. Coba lagi.');setMessages(messages);setPrompt(v);}
     finally{sendingRef.current=false;setSending(false);}
   }
   return <main className={'dashboard section-'+active}>
     <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
       {active==='preview'&&<Preview html={html} onChange={setHtml}/>}
-      {active==='code'&&<div ref={history} className="prompt-history" aria-live="polite" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;}}>{messages.map((m,i)=><ChatMessage key={i} message={m}/>)}{sending&&<Thinking/>}{error&&<p role="alert">{error}</p>}</div>}
+      {active==='code'&&<div ref={history} className="prompt-history" aria-live="polite" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;}}>{messages.map((m,i)=><ChatMessage key={i} message={m} onHTML={setHtml}/>)}{sending&&<Thinking/>}{error&&<p role="alert">{error}</p>}</div>}
     </section>
     <form autoComplete="off" className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
       <input type="text" name="chat-prompt" autoComplete="off" autoCapitalize="sentences" spellCheck={true} aria-label="Prompt" placeholder="Ask anything..." value={prompt} onChange={e=>setPrompt(e.target.value)}/>
