@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Dashboard from './Dashboard.jsx';
 import { supabase } from './supabase.js';
 
 function DiscordIcon() {
@@ -30,6 +31,7 @@ export default function App() {
     const { error } = await supabase.auth.signOut();
     if (error) setError(error.message);
   }
+  if (session) return <Dashboard />;
   return <main className="app">
     <section className="welcome" aria-label="Welcome">
       <h1><span>Welcome sir</span></h1>
