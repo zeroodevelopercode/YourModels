@@ -56,6 +56,7 @@ export default function Dashboard() {
     vv.addEventListener('resize',update);vv.addEventListener('scroll',update);update();
     return ()=>{vv.removeEventListener('resize',update);vv.removeEventListener('scroll',update);document.documentElement.style.removeProperty('--keyboard-inset');};
   },[]);
+  useEffect(()=>{if(!error)return;const t=setTimeout(()=>setError(''),5000);return ()=>clearTimeout(t);},[error]);
   const nav=useRef(null), gesture=useRef(null), frame=useRef(null), pos=useRef(null), busy=useRef(false);
   useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
   const home=section=>({x:window.innerWidth/2,y:section==='code'?Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)+28:window.innerHeight-Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)-28});
@@ -112,7 +113,7 @@ export default function Dashboard() {
     finally{sendingRef.current=false;setSending(false);}
   }
   return <main className={'dashboard section-'+active}>
-    <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
+    <section className="workspace" aria-label={active==='code'?'Code workspace':'Preview workspace'}>
       <div className="preview-host" hidden={active!=='preview'}><Preview html={html} onChange={setHtml}/></div>
       {active==='code'&&<div ref={history} className="prompt-history" aria-live="polite" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;}}>{messages.map((m,i)=><ChatMessage key={i} message={m} onHTML={setHtml}/>)}{sending&&<Thinking/>}</div>}
     </section>
