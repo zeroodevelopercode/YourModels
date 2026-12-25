@@ -123,3 +123,20 @@
 .dock.dock-header { left:50%; right:auto; transform:translateX(-50%); }
 .guide-toggle { width:48px; height:48px; padding:12px; display:grid; place-items:center; border-radius:50%; }
 .guide-toggle svg { width:22px; height:22px; }
+
+/* Code cards and editor sheets */
+.ym-code-card{display:flex;align-items:center;gap:12px;width:min(100%,420px);padding:14px 16px;border:1px solid #414144;border-radius:16px;background:#242426;color:#eee;text-align:left;cursor:pointer;font:inherit}
+.ym-code-card span:nth-child(2){flex:1;display:grid;gap:2px}.ym-code-card small{color:#aaa;font-size:12px}
+.ym-shade,.ym-modal{position:fixed;inset:0;z-index:100;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+.ym-sheet{width:min(100%,900px);background:#1c1c1e;color:#eee;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px #0006}
+.ym-sheet.ym-full{height:100dvh;border-radius:0;width:100%}
+.ym-grip{height:30px;flex:none;display:grid;place-items:center;touch-action:none;cursor:ns-resize}
+.ym-grip span{width:42px;height:5px;border-radius:8px;background:#777}
+.ym-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #38383a}
+.ym-sheet-head button,.ym-tool-list button,.ym-modal button,.ym-color-hint button{background:#303033;color:#fff;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit}
+.ym-code-area{flex:1;min-height:0;resize:none;background:#171719;color:#e8e8eb;border:0;outline:0;padding:16px;font:14px/1.55 ui-monospace,monospace;tab-size:2;white-space:pre;overflow:auto}
+.ym-tools{position:absolute;top:max(24px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:15;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.ym-tools .guide-toggle{position:static;border-radius:50%;font-size:28px;line-height:1}
+.ym-tool-list{display:grid;gap:6px;background:#202022;border:1px solid #444;padding:8px;border-radius:16px}
+.ym-modal{align-items:center;z-index:110}.ym-modal section{background:#242426;color:white;padding:20px;border-radius:20px;min-width:230px;display:grid;gap:10px}
+.ym-color-hint{position:absolute;top:85px;left:50%;transform:translateX(-50%);z-index:20;background:#242426;color:white;padding:10px;border-radius:12px;display:flex;gap:8px;align-items:center}
