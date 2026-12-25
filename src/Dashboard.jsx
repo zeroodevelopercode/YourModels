@@ -113,7 +113,7 @@ export default function Dashboard() {
   }
   return <main className={'dashboard section-'+active}>
     <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
-      {active==='preview'&&<Preview html={html} onChange={setHtml}/>}
+      <div className="preview-host" hidden={active!=='preview'}><Preview html={html} onChange={setHtml}/></div>
       {active==='code'&&<div ref={history} className="prompt-history" aria-live="polite" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;}}>{messages.map((m,i)=><ChatMessage key={i} message={m} onHTML={setHtml}/>)}{sending&&<Thinking/>}{error&&<p role="alert">{error}</p>}</div>}
     </section>
     <form autoComplete="off" className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
