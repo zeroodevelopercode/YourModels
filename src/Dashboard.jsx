@@ -1,3 +1,4 @@
+import Preview, { extractHTML } from './Preview.jsx';
 import ChatMessage, { Thinking } from './ChatMessage.jsx';
 import React, { useRef, useState, useEffect } from 'react';
 import './dashboard.css';
@@ -12,6 +13,7 @@ export default function Dashboard() {
   const [active,setActive]=useState('code');
   const [expanded,setExpanded]=useState(false);
   const [position,setPosition]=useState(null);
+  const [html,setHtml]=useState('');
   const [prompt,setPrompt]=useState('');
   const [messages,setMessages]=useState([]);
   const [sending,setSending]=useState(false);
@@ -29,6 +31,7 @@ export default function Dashboard() {
         const saved=JSON.parse(localStorage.getItem(key)||'{}');
         if(Array.isArray(saved.messages))setMessages(saved.messages.filter(m=>m && ['user','assistant'].includes(m.role) && typeof m.content==='string'));
         if(Number.isInteger(saved.modelIndex))setModelIndex(saved.modelIndex);
+        if(typeof saved.html==='string')setHtml(saved.html);
       } catch {}
       setStorageKey(key);
     });
@@ -36,8 +39,8 @@ export default function Dashboard() {
   },[]);
   useEffect(()=>{
     if(!storageKey)return;
-    try {localStorage.setItem(storageKey,JSON.stringify({messages,modelIndex}));} catch {}
-  },[storageKey,messages,modelIndex]);
+    try {localStorage.setItem(storageKey,JSON.stringify({messages,modelIndex,html}));} catch {}
+  },[storageKey,messages,modelIndex,html]);
   useEffect(()=>{
     const el=history.current;
     if(el && stick.current)el.scrollTo({top:el.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -104,11 +107,13 @@ export default function Dashboard() {
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'AI tidak tersedia.');
       setMessages([...next,{role:'assistant',content:result.answer}]);setModelIndex(result.index);
+      const generated=extractHTML(result.answer);if(generated){setHtml(generated);setExpanded(false);setPosition(null);setActive('preview');}
     } catch(err){setError(err.message||'Koneksi gagal. Coba lagi.');setMessages(messages);setPrompt(v);}
     finally{sendingRef.current=false;setSending(false);}
   }
   return <main className={'dashboard section-'+active}>
     <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
+      {active==='preview'&&<Preview html={html} onChange={setHtml}/>}
       {active==='code'&&<div ref={history} className="prompt-history" aria-live="polite" onScroll={e=>{const el=e.currentTarget;stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;}}>{messages.map((m,i)=><ChatMessage key={i} message={m}/>)}{sending&&<Thinking/>}{error&&<p role="alert">{error}</p>}</div>}
     </section>
     <form autoComplete="off" className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
