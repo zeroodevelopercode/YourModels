@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import './dashboard.css';
+import { supabase } from './supabase.js';
 
 function Icon({name}) {
   if (name === 'more') return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>;
@@ -12,6 +13,10 @@ export default function Dashboard() {
   const [position,setPosition]=useState(null);
   const [prompt,setPrompt]=useState('');
   const [messages,setMessages]=useState([]);
+  const [sending,setSending]=useState(false);
+  const [error,setError]=useState('');
+  const [modelIndex,setModelIndex]=useState(0);
+  const sendingRef=useRef(false);
   const nav=useRef(null), gesture=useRef(null), frame=useRef(null), pos=useRef(null), busy=useRef(false);
   useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
   const home=section=>({x:window.innerWidth/2,y:section==='code'?Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)+28:window.innerHeight-Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)-28});
@@ -52,14 +57,27 @@ export default function Dashboard() {
     pos.current=p;setPosition(p);
   }
   function up(e){const g=gesture.current;if(!g)return;gesture.current=null;if(!g.moved&&e.type!=='pointercancel')openDock();}
-  function send(e){e.preventDefault();const v=prompt.trim();if(!v)return;setMessages(m=>[...m,v]);setPrompt('');}
+  async function send(e){
+    e.preventDefault();const v=prompt.trim();if(!v||sendingRef.current)return;
+    sendingRef.current=true;setSending(true);setError('');
+    const next=[...messages,{role:'user',content:v}];setMessages(next);setPrompt('');
+    try {
+      const {data}=await supabase.auth.getSession();
+      if(!data.session)throw new Error('Sesi habis. Login kembali.');
+      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({messages:next.slice(-60),start:modelIndex})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'AI tidak tersedia.');
+      setMessages([...next,{role:'assistant',content:result.answer}]);setModelIndex(result.index);
+    } catch(err){setError(err.message||'Koneksi gagal. Coba lagi.');setMessages(messages);setPrompt(v);}
+    finally{sendingRef.current=false;setSending(false);}
+  }
   return <main className={'dashboard section-'+active}>
     <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
-      {active==='code'&&messages.length>0&&<div className="prompt-history">{messages.map((m,i)=><p key={i}>{m}</p>)}</div>}
+      {active==='code'&&<div className="prompt-history" aria-live="polite">{messages.map((m,i)=><p key={i} className={'message-'+m.role}>{m.content}</p>)}{sending&&<p>AI sedang memproses…</p>}{error&&<p role="alert">{error}</p>}</div>}
     </section>
     <form autoComplete="off" className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
       <input type="text" name="chat-prompt" autoComplete="off" autoCapitalize="sentences" spellCheck={true} aria-label="Prompt" placeholder="Ask anything..." value={prompt} onChange={e=>setPrompt(e.target.value)}/>
-      <button type="submit" aria-label="Send prompt" disabled={!prompt.trim()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+      <button type="submit" aria-label="Send prompt" disabled={!prompt.trim()||sending}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
     </form>
     <nav ref={nav} aria-label="Dashboard navigation" className={'dock '+(expanded?'dock-expanded':'dock-collapsed')+' '+(active==='code'?'dock-header':'dock-bottom')} style={position?{left:position.x,top:position.y,bottom:'auto',transform:'translate(-50%,-50%)'}:undefined}>
       <button className="dock-icon dock-more" aria-label="Open navigation" aria-expanded={expanded} tabIndex={expanded?-1:0} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={e=>{if(e.detail===0)openDock();}} onContextMenu={e=>e.preventDefault()}><Icon name="more"/></button>
