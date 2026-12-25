@@ -78,3 +78,24 @@
 .chat-message th,.chat-message td { border:1px solid #444; padding:6px 10px; }
 .chat-thinking { display:flex; align-items:center; color:#aaa; gap:4px; font-size:14px; }
 .chat-thinking canvas { width:64px; height:64px; }
+
+/* Keep the scrollport between the dock and composer, including on mobile keyboards. */
+.prompt-history {
+  top:calc(max(24px, env(safe-area-inset-top)) + 72px);
+  bottom:calc(max(24px, env(safe-area-inset-bottom)) + 72px + var(--keyboard-inset, 0px));
+  min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+  scrollbar-width:thin; scroll-padding-block:12px;
+}
+.prompt-bar { bottom:calc(max(24px, env(safe-area-inset-bottom)) + var(--keyboard-inset, 0px)); }
+.chat-message { animation:message-arrive .34s cubic-bezier(.2,.75,.25,1) both; }
+.chat-message.message-user { transform-origin:bottom right; }
+.chat-message.message-assistant { transform-origin:top left; }
+@keyframes message-arrive {
+  from { opacity:0; transform:translateY(10px) scale(.985); filter:blur(2px); }
+  to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+}
+.chat-thinking { animation:message-arrive .3s ease both; min-height:36px; gap:6px; }
+.chat-thinking canvas { width:36px; height:36px; }
+@media(prefers-reduced-motion:reduce) {
+  .chat-message,.chat-thinking { animation:none!important; }
+}
