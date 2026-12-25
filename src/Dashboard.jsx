@@ -1,3 +1,4 @@
+import ChatMessage, { Thinking } from './ChatMessage.jsx';
 import React, { useRef, useState, useEffect } from 'react';
 import './dashboard.css';
 import { supabase } from './supabase.js';
@@ -73,7 +74,7 @@ export default function Dashboard() {
   }
   return <main className={'dashboard section-'+active}>
     <section className="workspace" key={active} aria-label={active==='code'?'Code workspace':'Preview workspace'}>
-      {active==='code'&&<div className="prompt-history" aria-live="polite">{messages.map((m,i)=><p key={i} className={'message-'+m.role}>{m.content}</p>)}{sending&&<p>AI sedang memproses…</p>}{error&&<p role="alert">{error}</p>}</div>}
+      {active==='code'&&<div className="prompt-history" aria-live="polite">{messages.map((m,i)=><ChatMessage key={i} message={m}/>)}{sending&&<Thinking/>}{error&&<p role="alert">{error}</p>}</div>}
     </section>
     <form autoComplete="off" className={'prompt-bar '+(active==='code'?'prompt-visible':'prompt-hidden')} onSubmit={send} inert={active!=='code'}>
       <input type="text" name="chat-prompt" autoComplete="off" autoCapitalize="sentences" spellCheck={true} aria-label="Prompt" placeholder="Ask anything..." value={prompt} onChange={e=>setPrompt(e.target.value)}/>
