@@ -16,7 +16,7 @@ export default function Dashboard() {
   const [position,setPosition]=useState(null);
   const nav=useRef(null), gesture=useRef(null), lastTap=useRef(0), frame=useRef(null), pos=useRef(null);
   useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
-  const home=(section=active)=>({x:window.innerWidth/2-28,y:section==='code'?24:window.innerHeight-52});
+  const home=(section=active)=>({x:window.innerWidth/2-28,y:section==='code'?Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24):window.innerHeight-Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)-56});
   function select(section) {
     cancelAnimationFrame(frame.current);
     setMenu(false); setActive(section); setMode('bubble'); setPosition(null); pos.current=null; lastTap.current=0;
@@ -58,7 +58,7 @@ export default function Dashboard() {
       <input aria-label="Prompt" placeholder="Ask anything..." value={prompt} onChange={e=>setPrompt(e.target.value)}/>
       <button type="submit" aria-label="Send prompt" disabled={!prompt.trim()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
     </form>
-    {menu&&<div className={'dock-menu '+(active==='code'?'menu-header':'menu-bottom')} style={position?{left:position.x+28,top:position.y+64,bottom:'auto'}:undefined}>
+    {menu&&<div className={'dock-menu '+(active==='code'?'menu-header':'menu-bottom')} style={position?{left:position.x+28,top:active==='code'?Math.min(position.y+64,window.innerHeight-64):Math.max(8,position.y-64),bottom:'auto'}:undefined}>
       {['code','preview'].map(name=><button key={name} className={'dock-icon'+(active===name?' selected':'')} aria-label={name==='code'?'Code':'Preview'} aria-pressed={active===name} onClick={()=>select(name)}><Icon name={name}/></button>)}
     </div>}
     <nav ref={nav} aria-label="Dashboard navigation" className={'dock dock-bubble '+(active==='code'?'dock-header':'dock-bottom')} style={position?{left:position.x,top:position.y,bottom:'auto',transform:'none'}:undefined}>
