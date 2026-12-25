@@ -1,11 +1,16 @@
 .dashboard { min-height:100vh; min-height:100dvh; background:#111113; }
-.dock { position:fixed; left:50%; bottom:max(24px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:6px; border-radius:40px; background:#252527; border:1px solid #373739; box-shadow:0 6px 20px #0005; transition:width .22s ease,height .22s ease,background .22s ease; z-index:10; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
-.dock-icon { width:44px; height:44px; display:grid; place-items:center; padding:10px; border:0; border-radius:50%; color:#a9a9ad; background:transparent; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
+.dock { position:fixed; left:50%; bottom:max(24px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; justify-content:center; gap:6px; width:112px; height:58px; box-sizing:border-box; padding:6px; border-radius:40px; background:#252527; border:1px solid #373739; box-shadow:0 6px 20px #0005; z-index:10; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+.dock-icon { width:44px; height:44px; flex-shrink:0; display:grid; place-items:center; padding:10px; border:0; border-radius:50%; color:#a9a9ad; background:transparent; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
 .dock-icon svg { width:23px; height:23px; pointer-events:none; }
 .dock-icon.selected { color:#eeeef0; background:#39393c; }
 .dock-icon:focus-visible { outline:2px solid #bdbdc1; outline-offset:2px; }
-.dock-collapsed { width:56px; height:56px; padding:5px; justify-content:center; cursor:grab; animation: dock-pop .2s ease-out; }
-.dock-collapsed:active { cursor:grabbing; }
-.dock-collapsed .dock-icon { color:#e0e0e2; }
-@keyframes dock-pop { from { scale:.85; opacity:.7; } to { scale:1; opacity:1; } }
-@media(prefers-reduced-motion:reduce) { .dock { transition:none; animation:none; } }
+.dock-bubble { width:56px; height:56px; padding:5px; cursor:grab; animation:bubble-in .38s cubic-bezier(.2,.8,.3,1); }
+.dock-bubble:active { cursor:grabbing; }
+.dock-more { color:#fff; }
+.dock-more svg { fill:#fff; }
+.dock-opening { overflow:hidden; animation:dock-open .36s cubic-bezier(.2,.8,.25,1) both; }
+.dock-opening .dock-icon { animation:icons-in .3s ease both; }
+@keyframes bubble-in { 0% { scale:1.12 .82; } 35% { scale:.92 1.1; } 65% { scale:1.04 .96; } 100% { scale:1; } }
+@keyframes dock-open { 0% { width:56px; height:56px; } 65% { width:118px; height:60px; } 100% { width:112px; height:58px; } }
+@keyframes icons-in { 0%,25% { opacity:0; scale:.7; } 100% { opacity:1; scale:1; } }
+@media(prefers-reduced-motion:reduce) { .dock,.dock-icon { animation:none!important; transition:none!important; } }
