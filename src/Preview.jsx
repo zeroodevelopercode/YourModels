@@ -42,7 +42,7 @@ export default function Preview({html,onChange}){
     overlay.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483647';
     doc.documentElement.appendChild(overlay);
     let enabled=guides, selected=null, drag=null;
-    const nodes=[...doc.querySelectorAll('main,section,article,aside,header,footer,nav,div,button,img,p,h1,h2,h3,h4,span,a,input,label,li')].filter(n=>!n.closest('[data-ym-overlay]')&&n.getBoundingClientRect().width>20&&n.getBoundingClientRect().height>15);
+    const nodes=[...doc.querySelectorAll('main,section,article,aside,header,footer,nav,div,button,img,p,h1,h2,h3,h4,span,a,input,label,li')].filter(n=>!n.closest('[data-ym-overlay]'));
     const handles={};
     for(const edge of ['left','right','top','bottom']){
       const h=doc.createElement('div');
@@ -147,7 +147,7 @@ export default function Preview({html,onChange}){
     {editor&&<CodeSheet full code={html} onClose={()=>{initial.current=html;setEditor(false);setRevision(v=>v+1);}} onChange={onChange}/>}
     {picker&&<div className="ym-modal"><section><h3>Pilih warna</h3><input type="color" value={color} onChange={e=>setColor(e.target.value)}/><button onClick={()=>{setPicker(false);setMode(true);modeRef.current=true}}>Pilih</button><button onClick={()=>setPicker(false)}>Batal</button></section></div>}
     {mode&&!target&&<div className="ym-color-hint">Pilih elemen untuk diwarnai <button onClick={()=>finishColor(false)}>Batal</button></div>}
-    {target&&<div className="ym-modal"><section><h3>Ubah warna {target}?</h3><button onClick={()=>finishColor(true)}>Konfirmasi</button><button onClick={()=>{setTarget(null);targetRef.current=null}}>Batal</button></section></div>}
-    {notice&&<div className="ym-modal"><section><p>Fitur ini belum tersedia.</p><button onClick={()=>setNotice(false)}>Tutup</button></section></div>}
+    {target&&<div className="ym-modal"><section className="ym-alert"><div className="ym-alert-symbol">?</div><h3>Ubah warna {target}?</h3><button onClick={()=>finishColor(true)}>Konfirmasi</button><button onClick={()=>{setTarget(null);targetRef.current=null}}>Batal</button></section></div>}
+    {notice&&<div className="ym-toast" role="status" onClick={()=>setNotice(false)}>Fitur ini belum tersedia.</div>}
   </div>;
 }
