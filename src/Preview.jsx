@@ -11,7 +11,7 @@ export function extractHTML(text){
 export default function Preview({html,onChange}){
   const frame=useRef(null), initial=useRef(html), change=useRef(onChange), api=useRef(null);
   const [guides,setGuides]=useState(true),[menu,setMenu]=useState(false),[editor,setEditor]=useState(false),[color,setColor]=useState('#ffffff'),[picker,setPicker]=useState(false),[mode,setMode]=useState(false),[target,setTarget]=useState(null),[notice,setNotice]=useState(false);
-  const modeRef=useRef(false), targetRef=useRef(null);
+  const modeRef=useRef(false), targetRef=useRef(null); const [revision,setRevision]=useState(0);
   function finishColor(ok){if(ok&&targetRef.current){targetRef.current.style.backgroundColor=color;api.current?.save();}setTarget(null);targetRef.current=null;setMode(false);modeRef.current=false;}
   useEffect(()=>{change.current=onChange;},[onChange]);
   useEffect(()=>{api.current?.toggle(guides);},[guides]);
@@ -103,7 +103,7 @@ export default function Preview({html,onChange}){
     toggle(enabled);
   }
   return <div className="preview-canvas">
-    {initial.current?<iframe ref={frame} title="HTML preview" sandbox="allow-same-origin" srcDoc={initial.current} onLoad={setup}/>:<div className="preview-empty">Belum ada HTML untuk ditampilkan.</div>}
+    {initial.current?<iframe key={revision} ref={frame} title="HTML preview" sandbox="allow-same-origin" srcDoc={initial.current} onLoad={setup}/>:<div className="preview-empty">Belum ada HTML untuk ditampilkan.</div>}
     {initial.current&&<div className="ym-tools">
       <button className="guide-toggle" aria-label="Editor tools" onClick={()=>setMenu(v=>!v)}>{menu?'×':'+'}</button>
       {menu&&<div className="ym-tool-list">
@@ -114,7 +114,7 @@ export default function Preview({html,onChange}){
         <button onClick={()=>{setGuides(v=>!v);setMenu(false)}}>{guides?'Hide garis':'Show garis'}</button>
       </div>}
     </div>}
-    {editor&&<CodeSheet full code={html} onClose={()=>setEditor(false)} onChange={onChange}/>}
+    {editor&&<CodeSheet full code={html} onClose={()=>{setEditor(false);setRevision(v=>v+1);}} onChange={onChange}/>}
     {picker&&<div className="ym-modal"><section><h3>Pilih warna</h3><input type="color" value={color} onChange={e=>setColor(e.target.value)}/><button onClick={()=>{setPicker(false);setMode(true);modeRef.current=true}}>Pilih</button><button onClick={()=>setPicker(false)}>Batal</button></section></div>}
     {mode&&!target&&<div className="ym-color-hint">Pilih elemen untuk diwarnai <button onClick={()=>finishColor(false)}>Batal</button></div>}
     {target&&<div className="ym-modal"><section><h3>Ubah warna {target}?</h3><button onClick={()=>finishColor(true)}>Konfirmasi</button><button onClick={()=>{setTarget(null);targetRef.current=null}}>Batal</button></section></div>}
