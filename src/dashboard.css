@@ -14,3 +14,26 @@
 @keyframes dock-open { 0% { width:56px; height:56px; } 65% { width:118px; height:60px; } 100% { width:112px; height:58px; } }
 @keyframes icons-in { 0%,25% { opacity:0; scale:.7; } 100% { opacity:1; scale:1; } }
 @media(prefers-reduced-motion:reduce) { .dock,.dock-icon { animation:none!important; transition:none!important; } }
+
+/* Workspace controls */
+.dashboard { overflow:hidden; position:relative; }
+.workspace { position:absolute; inset:0; }
+.prompt-history { position:absolute; bottom:100px; left:16px; right:16px; max-height:60%; overflow:auto; color:#eee; }
+.prompt-history p { background:#252527; border-radius:20px; padding:12px 18px; width:fit-content; margin-left:auto; }
+.dock-header { top:max(24px, env(safe-area-inset-top)); bottom:auto; }
+.dock-bottom { bottom:max(24px, env(safe-area-inset-bottom)); }
+.dock-bubble { animation:bubble-in .38s cubic-bezier(.2,.8,.3,1); }
+.dock-menu { position:fixed; z-index:11; display:flex; gap:6px; padding:6px; background:#252527; border:1px solid #373739; border-radius:36px; box-shadow:0 6px 20px #0005; transform:translateX(-50%); animation:menu-in .24s cubic-bezier(.2,.8,.3,1); }
+.menu-header { top:calc(max(24px, env(safe-area-inset-top)) + 64px); left:50%; }
+.menu-bottom { bottom:calc(max(24px, env(safe-area-inset-bottom)) + 64px); left:50%; }
+@keyframes menu-in { from { opacity:0; scale:.8; } to { opacity:1; scale:1; } }
+.prompt-bar { position:fixed; z-index:9; bottom:max(24px, env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(620px,calc(100% - 32px)); display:flex; align-items:center; gap:10px; height:56px; transition:opacity .35s ease; }
+.prompt-bar input { flex:1; min-width:0; height:56px; box-sizing:border-box; border:1px solid #373739; border-radius:30px; background:#252527; color:white; padding:0 20px; font:inherit; outline:none; transition:transform .45s cubic-bezier(.2,.8,.25,1),opacity .3s; }
+.prompt-bar button { flex:0 0 56px; width:56px; height:56px; border:1px solid #373739; border-radius:50%; background:#39393c; color:white; display:grid; place-items:center; cursor:pointer; transition:transform .45s cubic-bezier(.2,.8,.25,1),opacity .3s; }
+.prompt-bar button svg { width:24px; height:24px; }
+.prompt-bar button:disabled { opacity:.6; cursor:default; }
+.prompt-visible input,.prompt-visible button { transform:translateX(0); opacity:1; }
+.prompt-hidden { pointer-events:none; }
+.prompt-hidden input { transform:translateX(-120vw); opacity:0; }
+.prompt-hidden button { transform:translateX(120vw); opacity:0; }
+@media(prefers-reduced-motion:reduce) { .prompt-bar input,.prompt-bar button,.dock-menu { transition:none!important; animation:none!important; } }
