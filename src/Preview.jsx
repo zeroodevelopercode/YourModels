@@ -39,7 +39,7 @@ export default function Preview({html,onChange}){
     overlay.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483647';
     doc.documentElement.appendChild(overlay);
     let enabled=guides, selected=null, drag=null;
-    const nodes=[...doc.querySelectorAll('main,section,article,aside,header,footer,nav,div,button,img')].filter(n=>!n.closest('[data-ym-overlay]')&&n.getBoundingClientRect().width>20&&n.getBoundingClientRect().height>15);
+    const nodes=[...doc.querySelectorAll('main,section,article,aside,header,footer,nav,div,button,img,p,h1,h2,h3,h4,span,a,input,label,li')].filter(n=>!n.closest('[data-ym-overlay]')&&n.getBoundingClientRect().width>20&&n.getBoundingClientRect().height>15);
     const handles={};
     for(const edge of ['left','right','top','bottom']){
       const h=doc.createElement('div');
@@ -48,7 +48,7 @@ export default function Preview({html,onChange}){
         if(!selected)return;
         e.preventDefault();e.stopPropagation();
         const r=selected.getBoundingClientRect();
-        drag={edge,x:e.clientX,y:e.clientY,w:r.width,h:r.height,el:selected,id:e.pointerId,dx:Number(selected.dataset.ymDx||0),dy:Number(selected.dataset.ymDy||0)};
+        drag={edge,x:e.clientX,y:e.clientY,w:r.width,h:r.height,el:selected,id:e.pointerId,dx:Number(selected.dataset.ymDx||0),dy:Number(selected.dataset.ymDy||0),sx:Number(selected.dataset.ymSx||1),sy:Number(selected.dataset.ymSy||1)};
         h.setPointerCapture(e.pointerId);
       });
       overlay.appendChild(h);handles[edge]=h;
@@ -78,19 +78,34 @@ export default function Preview({html,onChange}){
       e.preventDefault();e.stopPropagation();
       selected?.removeAttribute('data-ym-selected');selected=n;n.setAttribute('data-ym-selected','');place();
     }
+    function startMove(e){
+      if(!enabled||!selected||!selected.contains(e.target)||e.target.closest('[data-ym-overlay]')||e.button!==0)return;
+      const r=selected.getBoundingClientRect();
+      drag={edge:'move',x:e.clientX,y:e.clientY,w:r.width,h:r.height,el:selected,id:e.pointerId,dx:Number(selected.dataset.ymDx||0),dy:Number(selected.dataset.ymDy||0),sx:Number(selected.dataset.ymSx||1),sy:Number(selected.dataset.ymSy||1)};
+      selected.setPointerCapture(e.pointerId);
+    }
     function move(e){
       if(!drag||e.pointerId!==drag.id)return;
       const {edge,x,y,w,h,el}=drag;
-      el.style.boxSizing='border-box';
-      if(edge==='left'||edge==='right'){
-        el.style.minWidth='0';el.style.maxWidth='none';el.style.flexShrink='0';
-        const width=Math.max(24,w+(e.clientX-x)*(edge==='left'?-1:1)); el.style.width=width+'px';
-        if(edge==='left'){const dx=drag.dx+w-width;el.dataset.ymDx=dx;el.style.translate=dx+'px '+drag.dy+'px';}
-      }else{
-        el.style.minHeight='0';el.style.maxHeight='none';
-        const height=Math.max(24,h+(e.clientY-y)*(edge==='top'?-1:1)); el.style.height=height+'px';
-        if(edge==='top'){const dy=drag.dy+h-height;el.dataset.ymDy=dy;el.style.translate=drag.dx+'px '+dy+'px';}
+      // Resize visually without reflowing neighboring grid or flex items.
+      const dx=e.clientX-x, dy=e.clientY-y;
+      const sx=drag.sx||1, sy=drag.sy||1;
+      let nw=w, nh=h, tx=drag.dx, ty=drag.dy;
+      if(edge==='move'){
+        el.style.translate=(drag.dx+dx)+'px '+(drag.dy+dy)+'px';
+        el.dataset.ymDx=drag.dx+dx;el.dataset.ymDy=drag.dy+dy;place();return;
       }
+      if(edge==='left'||edge==='right'){
+        nw=Math.max(24,w+dx*(edge==='left'?-1:1));
+        if(edge==='left')tx+=w-nw;
+      }else{
+        nh=Math.max(24,h+dy*(edge==='top'?-1:1));
+        if(edge==='top')ty+=h-nh;
+      }
+      el.style.transformOrigin='top left';
+      el.style.translate=tx+'px '+ty+'px';
+      el.style.scale=(sx*nw/w)+' '+(sy*nh/h);
+      Object.assign(el.dataset,{ymDx:tx,ymDy:ty,ymSx:sx*nw/w,ymSy:sy*nh/h});
       place();
     }
     function end(e){
@@ -104,20 +119,21 @@ export default function Preview({html,onChange}){
       clone.querySelectorAll('style').forEach(n=>{if(n.textContent===style.textContent)n.remove();});
       change.current('<!doctype html>\\n'+clone.outerHTML);
     }
+    doc.addEventListener('pointerdown',startMove,true);
     doc.addEventListener('click',choose,true);
     doc.addEventListener('pointermove',move);
     doc.addEventListener('pointerup',end);
     doc.addEventListener('pointercancel',end);
     doc.addEventListener('scroll',place,true);
     win.addEventListener('resize',place);
-    api.current={toggle,save,dispose:()=>{doc.removeEventListener('click',choose,true);doc.removeEventListener('pointermove',move);doc.removeEventListener('pointerup',end);doc.removeEventListener('pointercancel',end);doc.removeEventListener('scroll',place,true);win.removeEventListener('resize',place);overlay.remove();style.remove();nodes.forEach(n=>{n.removeAttribute('data-ym-guide');n.removeAttribute('data-ym-selected');});}};
+    api.current={toggle,save,dispose:()=>{doc.removeEventListener('pointerdown',startMove,true);doc.removeEventListener('click',choose,true);doc.removeEventListener('pointermove',move);doc.removeEventListener('pointerup',end);doc.removeEventListener('pointercancel',end);doc.removeEventListener('scroll',place,true);win.removeEventListener('resize',place);overlay.remove();style.remove();nodes.forEach(n=>{n.removeAttribute('data-ym-guide');n.removeAttribute('data-ym-selected');});}};
     toggle(enabled);
   }
   return <div className="preview-canvas">
     {initial.current?<iframe key={revision} ref={frame} title="HTML preview" sandbox="allow-same-origin" srcDoc={initial.current} onLoad={setup}/>:<div className="preview-empty">Belum ada HTML untuk ditampilkan.</div>}
     {initial.current&&<div className="ym-tools">
       <button className="guide-toggle" aria-label="Editor tools" onClick={()=>setMenu(v=>!v)}><ToolIcon name={menu?'close':'plus'}/></button>
-      {menu&&<div className="ym-tool-list">
+      {<div className={"ym-tool-list "+(menu?"is-open":"")} inert={!menu}>
         <button onClick={()=>{setEditor(true);setMenu(false)}} aria-label="Code" title="Code"><ToolIcon name="code"/></button>
         <button onClick={()=>{setPicker(true);setMenu(false)}} aria-label="Warna" title="Warna"><ToolIcon name="color"/></button>
         <button onClick={()=>{setNotice(true);setMenu(false)}} aria-label="Font" title="Font"><ToolIcon name="font"/></button>
