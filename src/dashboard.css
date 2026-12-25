@@ -1,0 +1,11 @@
+.dashboard { min-height:100vh; min-height:100dvh; background:#111113; }
+.dock { position:fixed; left:50%; bottom:max(24px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:6px; border-radius:40px; background:#252527; border:1px solid #373739; box-shadow:0 6px 20px #0005; transition:width .22s ease,height .22s ease,background .22s ease; z-index:10; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+.dock-icon { width:44px; height:44px; display:grid; place-items:center; padding:10px; border:0; border-radius:50%; color:#a9a9ad; background:transparent; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
+.dock-icon svg { width:23px; height:23px; pointer-events:none; }
+.dock-icon.selected { color:#eeeef0; background:#39393c; }
+.dock-icon:focus-visible { outline:2px solid #bdbdc1; outline-offset:2px; }
+.dock-collapsed { width:56px; height:56px; padding:5px; justify-content:center; cursor:grab; animation: dock-pop .2s ease-out; }
+.dock-collapsed:active { cursor:grabbing; }
+.dock-collapsed .dock-icon { color:#e0e0e2; }
+@keyframes dock-pop { from { scale:.85; opacity:.7; } to { scale:1; opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .dock { transition:none; animation:none; } }
