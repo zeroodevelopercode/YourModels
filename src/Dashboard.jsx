@@ -58,7 +58,7 @@ export default function Dashboard() {
   },[]);
   const nav=useRef(null), gesture=useRef(null), frame=useRef(null), pos=useRef(null), busy=useRef(false);
   useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
-  const home=section=>({x:window.innerWidth/2,y:section==='code'?Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)+28:window.innerHeight-Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)-28});
+  const home=section=>({x:section==='code'?window.innerWidth-44:window.innerWidth/2,y:section==='code'?Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)+28:window.innerHeight-Math.max(24,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-safe'))||24)-28});
   function travel(section,openAfter) {
     cancelAnimationFrame(frame.current);
     const r=nav.current.getBoundingClientRect(), start={x:r.left+r.width/2,y:r.top+r.height/2}, end=home(section);
